@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Kelas 3 SD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Patrick+Hand:wght@400;700&display=swap');
+
+        * {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0ea5e9, #10b981);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .confetti {
+            animation: confetti-fall 3s ease-out forwards;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) translateX(var(--tx)) rotateZ(360deg);
+                opacity: 0;
+            }
+        }
+
+        .option-button {
+            transition: all 0.3s ease;
+        }
+
+        .option-button:hover:not(.answered) {
+            border-color: #0ea5e9;
+            background-color: rgba(14, 165, 233, 0.05);
+        }
+
+        /* School & Science Theme Background */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Ornamental Elements */
+        .ornament {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.15;
+            z-index: 1;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .ornament-small {
+            font-size: 1.5rem;
+        }
+
+        .ornament-large {
+            font-size: 3rem;
+        }
+
+        .float-slow {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+
+        .float-slow-reverse {
+            animation: floatSlowReverse 8s ease-in-out infinite;
+        }
+
+        .rotate-slow {
+            animation: rotateSlow 20s linear infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            25% { transform: translateY(-30px) translateX(20px); }
+            50% { transform: translateY(-10px) translateX(0px); }
+            75% { transform: translateY(-40px) translateX(-20px); }
+        }
+
+        @keyframes floatSlowReverse {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            25% { transform: translateY(20px) translateX(-30px); }
+            50% { transform: translateY(40px) translateX(0px); }
+            75% { transform: translateY(10px) translateX(30px); }
+        }
+
+        @keyframes rotateSlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .twinkle {
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.15; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body class="min-h-screen overflow-x-hidden">
+
+    <!-- Quiz Dashboard -->
+    <div id="quizPage" class="page min-h-screen px-4 py-8 relative" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+        <!-- Decorative elements in quiz -->
+        <div class="ornament ornament-small float-slow" style="top: 5%; left: 5%;">📚</div>
+        <div class="ornament ornament-small float-slow-reverse" style="top: 10%; right: 5%;">🔬</div>
+        <div class="ornament ornament-small float-slow" style="bottom: 10%; left: 5%;">✏️</div>
+        <div class="ornament ornament-small float-slow-reverse" style="bottom: 15%; right: 5%;">🌟</div>
+        <div class="max-w-2xl mx-auto">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-6">
+                <button onclick="goBack()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-full font-bold transition">
+                    ← Kembali
+                </button>
+                <div class="text-center">
+                    <h1 id="subjectTitle" class="text-3xl font-bold text-gray-800"></h1>
+                </div>
+                <div id="scoreDisplay" class="text-2xl font-bold text-emerald-600">
+                    ⭐ <span id="currentScore">0</span>/<span id="totalQuestions">0</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mb-8">
+                <div class="flex justify-between text-sm font-semibold text-gray-600 mb-2">
+                    <span>Soal <span id="currentQuestion">1</span> dari <span id="totalQuestionsProgressbar">0</span></span>
+                    <span id="levelBadge" class="px-3 py-1 rounded-full text-white text-xs font-bold"></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-3xl p-8 shadow-lg fade-in mb-8">
+                <!-- Stimulus -->
+                <div id="stimulusContainer" class="mb-6 p-6 bg-blue-50 rounded-2xl border-2 border-blue-200">
+                    <p class="text-sm font-semibold text-blue-600 mb-2">📖 Bacaan/Informasi:</p>
+                    <p id="stimulus" class="text-gray-700 leading-relaxed"></p>
+                </div>
+
+                <!-- Question -->
+                <div class="mb-8">
+                    <h2 id="questionText" class="text-xl font-bold text-gray-800 mb-4"></h2>
+                </div>
+
+                <!-- Options -->
+                <div id="optionsContainer" class="space-y-3 mb-8">
+                    <!-- Options akan di-generate oleh JavaScript -->
+                </div>
+
+                <!-- Explanation (Hidden initially) -->
+                <div id="explanationContainer" class="hidden mb-6 p-4 bg-gradient-to-r from-emerald-50 to-blue-50 rounded-2xl border-2 border-emerald-300">
+                    <p class="text-sm font-semibold text-emerald-700 mb-2">✨ Penjelasan:</p>
+                    <p id="explanation" class="text-gray-700"></p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex justify-between items-center">
+                    <button id="btnSubmit" onclick="submitAnswer()" class="px-6 py-3 bg-gradient-to-r from-emerald-500 to-green-500 text-white font-bold rounded-full hover:shadow-lg transition">
+                        Cek Jawaban ✓
+                    </button>
+                    <button id="btnNext" onclick="nextQuestion()" class="hidden px-6 py-3 bg-gradient-to-r from-blue-500 to-sky-500 text-white font-bold rounded-full hover:shadow-lg transition">
+                        Soal Selanjutnya →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scoreboard -->
+    <div id="scoreboardPage" class="page hidden min-h-screen flex flex-col justify-center items-center px-4 py-8 relative" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+        <!-- Decorative celebration elements -->
+        <div class="ornament ornament-large float-slow" style="top: 10%; left: 5%;">🎉</div>
+        <div class="ornament ornament-large float-slow-reverse" style="top: 15%; right: 5%;">🎊</div>
+        <div class="ornament ornament-large float-slow" style="bottom: 10%; left: 8%;">🏆</div>
+        <div class="ornament ornament-large float-slow-reverse" style="bottom: 15%; right: 8%;">⭐</div>
+        <div class="ornament ornament-large float-slow" style="top: 40%; left: 3%;">👨‍🚀</div>
+        <div class="ornament ornament-large float-slow-reverse" style="top: 45%; right: 3%;">👩‍🚀</div>
+        <!-- Confetti Canvas -->
+        <canvas id="confettiCanvas" class="fixed top-0 left-0 w-full h-full pointer-events-none"></canvas>
+
+        <div class="text-center relative z-10 fade-in">
+            <!-- Celebration Animation -->
+            <div class="text-7xl mb-6 animate-bounce">🎉</div>
+
+            <!-- Score Display -->
+            <h1 class="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-red-400 to-pink-400 mb-4">
+                Selamat! 🌟
+            </h1>
+
+            <!-- Final Score -->
+            <div class="bg-gradient-to-br from-blue-400 to-emerald-400 rounded-3xl p-8 text-white shadow-xl mb-8 max-w-md mx-auto">
+                <p class="text-lg opacity-90 mb-2">Skor Akhirmu:</p>
+                <div class="text-7xl font-bold mb-2" id="finalScore">0</div>
+                <div id="scorePercentage" class="text-2xl font-bold">0%</div>
+            </div>
+
+            <!-- Performance Message -->
+            <div id="performanceMessage" class="text-2xl font-bold text-gray-700 mb-8 max-w-md"></div>
+
+            <!-- Star Rating -->
+            <div id="starRating" class="text-6xl mb-8 flex justify-center gap-2">
+                <!-- Stars akan di-generate oleh JavaScript -->
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex flex-col gap-4 max-w-md mx-auto">
+                <button onclick="tryAgain()" class="px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold rounded-full text-lg hover:shadow-lg transition">
+                    🔁 Coba Lagi
+                </button>
+                <button onclick="goHome()" class="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold rounded-full text-lg hover:shadow-lg transition">
+                    🏠 Pilih Mata Pelajaran Lain
+                </button>
+                <button onclick="goBack()" class="px-8 py-4 bg-gray-400 hover:bg-gray-500 text-white font-bold rounded-full text-lg transition">
+                    ← Kembali ke Beranda Utama
+                </button>
+            </div>
+
+            <!-- Motivational Text -->
+            <div class="mt-12 max-w-md mx-auto">
+                <p class="text-gray-600 text-lg font-semibold">
+                    💪 Terus belajar dan berkembang! Kamu pasti bisa lebih baik lagi! 💪
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="questions.js"></script>
+    <script>
+        // Global Variables for Quiz
+        let currentSubject = null;
+        let currentQuestionIndex = 0;
+        let currentScore = 0;
+        let shuffledQuestions = [];
+        let answered = false;
+        let selectedOption = null;
+        let subjectFromParam = null;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeQuiz();
+        });
+
+        function initializeQuiz() {
+            // Get subject from URL parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            subjectFromParam = urlParams.get('subject');
+
+            if (subjectFromParam && questionsData[subjectFromParam]) {
+                startQuiz(subjectFromParam);
+            } else {
+                // If no subject specified, redirect to home
+                goBack();
+            }
+        }
+
+        function startQuiz(subject) {
+            if (!questionsData[subject]) {
+                console.error('Invalid subject:', subject);
+                return;
+            }
+
+            currentSubject = subject;
+            currentQuestionIndex = 0;
+            currentScore = 0;
+            answered = false;
+            selectedOption = null;
+
+            // Shuffle questions
+            const allQuestions = questionsData[subject].questions;
+            shuffledQuestions = [...allQuestions].sort(() => Math.random() - 0.5);
+
+            // Update UI
+            updateQuizHeader();
+            loadQuestion();
+
+            // Ensure quiz page is visible
+            showPage('quizPage');
+        }
+
+        function updateQuizHeader() {
+            const subjectData = questionsData[currentSubject];
+            document.getElementById('subjectTitle').textContent = subjectData.name;
+            document.getElementById('totalQuestions').textContent = shuffledQuestions.length;
+            document.getElementById('totalQuestionsProgressbar').textContent = shuffledQuestions.length;
+            document.getElementById('currentScore').textContent = currentScore;
+        }
+
+        function loadQuestion() {
+            const question = shuffledQuestions[currentQuestionIndex];
+
+            if (!question) {
+                showScoreboard();
+                return;
+            }
+
+            // Update progress indicators
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            updateProgressBar();
+
+            // Update level badge
+            const levelBadge = document.getElementById('levelBadge');
+            const levelColors = {
+                'LOTS': 'bg-green-500',
+                'MOTS': 'bg-yellow-500',
+                'HOTS': 'bg-red-500'
+            };
+            levelBadge.className = `px-3 py-1 rounded-full text-white text-xs font-bold ${levelColors[question.level] || 'bg-gray-500'}`;
+            levelBadge.textContent = question.level;
+
+            // Set content
+            document.getElementById('stimulus').textContent = question.stimulus;
+            document.getElementById('questionText').textContent = question.question;
+
+            // Generate options
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'p-4 border-3 border-gray-300 rounded-2xl cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition option-button';
+                optionDiv.setAttribute('data-index', index);
+                optionDiv.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 border-2 border-gray-400 rounded-full flex items-center justify-center font-bold text-gray-600">
+                            ${String.fromCharCode(65 + index)}
+                        </div>
+                        <span class="text-lg font-semibold text-gray-800">${option}</span>
+                    </div>
+                `;
+                optionDiv.addEventListener('click', function() {
+                    selectOption(index);
+                });
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            // Reset UI
+            document.getElementById('explanationContainer').classList.add('hidden');
+            document.getElementById('btnSubmit').classList.remove('hidden');
+            document.getElementById('btnNext').classList.add('hidden');
+            answered = false;
+            selectedOption = null;
+        }
+
+        function selectOption(index) {
+            if (answered) return;
+
+            selectedOption = index;
+
+            // Update visual selection
+            document.querySelectorAll('.option-button').forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.add('border-blue-500', 'bg-blue-50', 'border-4');
+                } else {
+                    btn.classList.remove('border-blue-500', 'bg-blue-50', 'border-4');
+                }
+            });
+        }
+
+        function submitAnswer() {
+            if (selectedOption === null) {
+                alert('Tolong pilih jawaban terlebih dahulu!');
+                return;
+            }
+
+            answered = true;
+            const question = shuffledQuestions[currentQuestionIndex];
+            const isCorrect = selectedOption === question.correct;
+
+            // Update score
+            if (isCorrect) {
+                currentScore++;
+                document.getElementById('currentScore').textContent = currentScore;
+            }
+
+            // Show explanation
+            document.getElementById('explanation').textContent = question.explanation;
+            document.getElementById('explanationContainer').classList.remove('hidden');
+
+            // Update option display with correct/incorrect indicators
+            document.querySelectorAll('.option-button').forEach((btn, i) => {
+                if (i === question.correct) {
+                    btn.classList.add('border-green-500', 'border-4', 'bg-green-50');
+                    btn.classList.remove('border-blue-500', 'bg-blue-50');
+                } else if (i === selectedOption && !isCorrect) {
+                    btn.classList.add('border-red-500', 'border-4', 'bg-red-50');
+                    btn.classList.remove('border-blue-500', 'bg-blue-50');
+                }
+            });
+
+            // Hide submit button, show next button
+            document.getElementById('btnSubmit').classList.add('hidden');
+            document.getElementById('btnNext').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < shuffledQuestions.length) {
+                selectedOption = null;
+                answered = false;
+                loadQuestion();
+            } else {
+                showScoreboard();
+            }
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentQuestionIndex + 1) / shuffledQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showScoreboard() {
+            const total = shuffledQuestions.length;
+            const percentage = Math.round((currentScore / total) * 100);
+
+            // Update score display
+            document.getElementById('finalScore').textContent = `${currentScore} / ${total}`;
+            document.getElementById('scorePercentage').textContent = percentage + '%';
+
+            // Generate performance message and stars
+            let message = '';
+            let stars = '';
+
+            if (percentage === 100) {
+                message = '🏆 Sempurna! Kamu adalah juara! 🏆';
+                stars = '⭐⭐⭐⭐⭐';
+            } else if (percentage >= 80) {
+                message = '😄 Sangat Bagus! Kerjakan terus! 😄';
+                stars = '⭐⭐⭐⭐';
+            } else if (percentage >= 60) {
+                message = '😊 Bagus! Bisa lebih baik lagi! 😊';
+                stars = '⭐⭐⭐';
+            } else if (percentage >= 40) {
+                message = '💪 Coba lagi dengan lebih bersemangat! 💪';
+                stars = '⭐⭐';
+            } else {
+                message = '📚 Banyak belajar lagi ya! Semangat! 📚';
+                stars = '⭐';
+            }
+
+            document.getElementById('performanceMessage').textContent = message;
+            document.getElementById('starRating').textContent = stars;
+
+            // Create confetti animation
+            createConfetti();
+
+            // Show scoreboard page
+            showPage('scoreboardPage');
+        }
+
+        function createConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const confettiPieces = [];
+            const colors = ['#0ea5e9', '#fbbf24', '#10b981', '#f87171', '#a78bfa'];
+
+            for (let i = 0; i < 50; i++) {
+                confettiPieces.push({
+                    x: Math.random() * canvas.width,
+                    y: -10,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: Math.random() * 5 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: Math.random() * 8 + 4
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                let anyVisible = false;
+                confettiPieces.forEach(piece => {
+                    piece.x += piece.vx;
+                    piece.y += piece.vy;
+                    piece.vy += 0.2;
+
+                    if (piece.y < canvas.height) {
+                        anyVisible = true;
+                        ctx.fillStyle = piece.color;
+                        ctx.fillRect(piece.x, piece.y, piece.size, piece.size);
+                    }
+                });
+
+                if (anyVisible) {
+                    requestAnimationFrame(animate);
+                }
+            }
+
+            animate();
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.add('hidden');
+            });
+
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+            }
+        }
+
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        function goHome() {
+            window.location.href = 'index.html';
+        }
+
+        function tryAgain() {
+            if (currentSubject) {
+                startQuiz(currentSubject);
+            }
+        }
+
+        // Handle window resize for confetti canvas
+        window.addEventListener('resize', function() {
+            const canvas = document.getElementById('confettiCanvas');
+            if (canvas) {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+    </script>
+    <script src="style.js"></script>
+</body>
+</html>

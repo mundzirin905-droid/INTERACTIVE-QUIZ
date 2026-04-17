@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Quiz - Kelas 3 SD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&family=Patrick+Hand:wght@400;700&display=swap');
+
+        * {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .hero-title {
+            font-family: 'Patrick Hand', cursive;
+            font-size: 3.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0ea5e9 0%, #fbbf24 50%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .smooth-transition {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .confetti {
+            animation: confetti-fall 3s ease-out forwards;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) translateX(var(--tx)) rotateZ(360deg);
+                opacity: 0;
+            }
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0ea5e9, #10b981);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .star-rating {
+            animation: starBounce 1s ease-out;
+        }
+
+        @keyframes starBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(10, 165, 233, 0.5);
+        }
+
+        .shimmer {
+            background: linear-gradient(90deg, #fff 25%, #f0f0f0 50%, #fff 75%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* School & Science Theme Background */
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Ornamental Elements */
+        .ornament {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.15;
+            z-index: 1;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .ornament-small {
+            font-size: 1.5rem;
+        }
+
+        .ornament-large {
+            font-size: 3rem;
+        }
+
+        .float-slow {
+            animation: floatSlow 6s ease-in-out infinite;
+        }
+
+        .float-slow-reverse {
+            animation: floatSlowReverse 8s ease-in-out infinite;
+        }
+
+        .rotate-slow {
+            animation: rotateSlow 20s linear infinite;
+        }
+
+        .rotate-reverse {
+            animation: rotateReverse 15s linear infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            25% { transform: translateY(-30px) translateX(20px); }
+            50% { transform: translateY(-10px) translateX(0px); }
+            75% { transform: translateY(-40px) translateX(-20px); }
+        }
+
+        @keyframes floatSlowReverse {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            25% { transform: translateY(20px) translateX(-30px); }
+            50% { transform: translateY(40px) translateX(0px); }
+            75% { transform: translateY(10px) translateX(30px); }
+        }
+
+        @keyframes rotateSlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes rotateReverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .twinkle {
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.15; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Cloud-like shapes for school feel */
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 100px;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .cloud::before,
+        .cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 100px;
+        }
+
+        .cloud::before {
+            width: 50px;
+            height: 50px;
+            top: -25px;
+            left: 10px;
+        }
+
+        .cloud::after {
+            width: 100px;
+            height: 40px;
+            top: -15px;
+            right: 10px;
+        }
+
+        /* Gradient overlay for better text readability */
+        .landing-overlay {
+            background: radial-gradient(circle at center, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0.1) 100%);
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen overflow-x-hidden"">
+
+    <!-- Landing Page -->
+    <div id="landingPage" class="page min-h-screen flex flex-col justify-center items-center px-4 py-8 relative">
+        <!-- Landing Overlay -->
+        <div class="landing-overlay"></div>
+
+        <!-- Decorative School & Science Ornaments -->
+        <!-- Astronauts -->
+        <div class="ornament ornament-large float-slow" style="top: 5%; left: 8%; animation-delay: 0s;">👨‍🚀</div>
+        <div class="ornament ornament-large float-slow-reverse" style="top: 15%; right: 5%; animation-delay: 1s;">👩‍🚀</div>
+
+        <!-- Planets & Space -->
+        <div class="ornament ornament-large float-slow rotate-slow" style="top: 10%; left: 15%; animation-delay: 2s;">🪐</div>
+        <div class="ornament ornament-large float-slow" style="bottom: 15%; right: 10%; animation-delay: 1.5s;">🌍</div>
+        <div class="ornament ornament-small float-slow-reverse twinkle" style="top: 20%; right: 20%; animation-delay: 0.5s;">⭐</div>
+        <div class="ornament ornament-small float-slow twinkle" style="bottom: 30%; left: 10%; animation-delay: 2s;">✨</div>
+
+        <!-- Science Equipment -->
+        <div class="ornament ornament-large float-slow-reverse" style="top: 25%; left: 5%; animation-delay: 3s;">🔬</div>
+        <div class="ornament ornament-large float-slow" style="bottom: 20%; right: 5%; animation-delay: 1s;">🔭</div>
+        <div class="ornament ornament-large float-slow-reverse rotate-reverse" style="top: 35%; right: 8%; animation-delay: 2.5s;">⚗️</div>
+        <div class="ornament ornament-large float-slow" style="bottom: 35%; left: 5%; animation-delay: 0.5s;">🧬</div>
+
+        <!-- School Supplies -->
+        <div class="ornament ornament-large float-slow-reverse" style="top: 15%; right: 15%; animation-delay: 1s;">📚</div>
+        <div class="ornament ornament-large float-slow" style="bottom: 10%; right: 20%; animation-delay: 2s;">✏️</div>
+        <div class="ornament ornament-large float-slow-reverse" style="top: 40%; left: 10%; animation-delay: 1.5s;">🖊️</div>
+        <div class="ornament ornament-small twinkle" style="bottom: 25%; right: 8%; animation-delay: 0.5s;">📖</div>
+
+        <!-- Nature & Leaves -->
+        <div class="ornament ornament-large float-slow" style="top: 30%; left: 3%; animation-delay: 2.5s;">🌿</div>
+        <div class="ornament ornament-large float-slow-reverse" style="bottom: 5%; right: 3%; animation-delay: 0.5s;">🍃</div>
+        <div class="ornament ornament-large float-slow" style="top: 20%; left: 20%; animation-delay: 1.5s;">🌱</div>
+        <div class="ornament ornament-small float-slow-reverse" style="bottom: 40%; left: 12%; animation-delay: 2s;">🌾</div>
+
+        <!-- Atoms & Molecules -->
+        <div class="ornament ornament-large float-slow rotate-slow twinkle" style="top: 5%; right: 10%; animation-delay: 1s;">⚛️</div>
+        <div class="ornament ornament-large float-slow-reverse" style="bottom: 15%; left: 15%; animation-delay: 2.5s;">🧪</div>
+
+        <!-- Additional cute school elements -->
+        <div class="ornament ornament-large float-slow" style="top: 45%; right: 5%; animation-delay: 0s;">🎓</div>
+        <div class="ornament ornament-large float-slow-reverse" style="bottom: 5%; left: 8%; animation-delay: 1.5s;">📐</div>
+        <div class="ornament ornament-large float-slow twinkle" style="top: 25%; right: 3%; animation-delay: 2s;">🌟</div>
+        <div class="ornament ornament-small float-slow" style="bottom: 20%; right: 15%; animation-delay: 0.5s;">💡</div>
+
+        <!-- Content -->
+        <div class="text-center relative z-10 fade-in">
+            <!-- Hero Title -->
+            <div class="hero-title mb-2">🎓 Quiz Seru! 🎓</div>
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Belajar Sambil Bermain</h1>
+            <p class="text-xl text-gray-600 mb-8">Ujian Asyik untuk Kelas 3 SD</p>
+
+            <!-- Cartoon Character (Emoji) -->
+            <div class="text-8xl mb-8 animate-bounce">😊</div>
+
+            <p class="text-lg text-gray-700 mb-12 max-w-xl">
+                Pilih mata pelajaran favoritmu dan kerjakan soal-soal seru dengan hadiah menarik di akhir!
+            </p>
+
+            <!-- Subject Selection -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+                <!-- Matematika -->
+                <div class="subject-card card-hover p-8 rounded-3xl bg-gradient-to-br from-purple-400 to-pink-400 text-white cursor-pointer shadow-lg hover:shadow-2xl"
+                     data-subject="matematika">
+                    <div class="text-6xl mb-3">🔢</div>
+                    <h2 class="text-2xl font-bold mb-2">Matematika</h2>
+                    <p class="text-sm opacity-90">Penjumlahan, Pengurangan, Perkalian & Pembagian</p>
+                </div>
+
+                <!-- IPAS -->
+                <div class="subject-card card-hover p-8 rounded-3xl bg-gradient-to-br from-green-400 to-emerald-400 text-white cursor-pointer shadow-lg hover:shadow-2xl"
+                     data-subject="ipas">
+                    <div class="text-6xl mb-3">🌍</div>
+                    <h2 class="text-2xl font-bold mb-2">IPAS</h2>
+                    <p class="text-sm opacity-90">Denah, Arah, Alam & Budaya Indonesia</p>
+                </div>
+
+                <!-- Bahasa Indonesia -->
+                <div class="subject-card card-hover p-8 rounded-3xl bg-gradient-to-br from-red-400 to-orange-400 text-white cursor-pointer shadow-lg hover:shadow-2xl"
+                     data-subject="bahasa_indonesia">
+                    <div class="text-6xl mb-3">📚</div>
+                    <h2 class="text-2xl font-bold mb-2">Bahasa Indonesia</h2>
+                    <p class="text-sm opacity-90">Literasi & Pemahaman Bacaan</p>
+                </div>
+
+                <!-- Pendidikan Pancasila -->
+                <div class="subject-card card-hover p-8 rounded-3xl bg-gradient-to-br from-blue-500 to-red-500 text-white cursor-pointer shadow-lg hover:shadow-2xl"
+                     data-subject="pancasila">
+                    <div class="text-6xl mb-3">🇮🇩</div>
+                    <h2 class="text-2xl font-bold mb-2">Pancasila</h2>
+                    <p class="text-sm opacity-90">Nilai-Nilai Pancasila & Kewajiban</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Dashboard -->
+    <div id="quizPage" class="page hidden min-h-screen px-4 py-8 relative" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+        <!-- Decorative elements in quiz -->
+        <div class="ornament ornament-small float-slow" style="top: 5%; left: 5%;">📚</div>
+        <div class="ornament ornament-small float-slow-reverse" style="top: 10%; right: 5%;">🔬</div>
+        <div class="ornament ornament-small float-slow" style="bottom: 10%; left: 5%;">✏️</div>
+        <div class="ornament ornament-small float-slow-reverse" style="bottom: 15%; right: 5%;">🌟</div>
+        <div class="max-w-2xl mx-auto">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-6">
+                <button onclick="backToLanding()" class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-full font-bold transition">
+                    ← Kembali
+                </button>
+                <div class="text-center">
+                    <h1 id="subjectTitle" class="text-3xl font-bold text-gray-800"></h1>
+                </div>
+                <div id="scoreDisplay" class="text-2xl font-bold text-emerald-600">
+                    ⭐ <span id="currentScore">0</span>/<span id="totalQuestions">0</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mb-8">
+                <div class="flex justify-between text-sm font-semibold text-gray-600 mb-2">
+                    <span>Soal <span id="currentQuestion">1</span> dari <span id="totalQuestionsProgressar">0</span></span>
+                    <span id="levelBadge" class="px-3 py-1 rounded-full text-white text-xs font-bold"></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="bg-white rounded-3xl p-8 shadow-lg fade-in mb-8">
+                <!-- Stimulus -->
+                <div id="stimulusContainer" class="mb-6 p-6 bg-blue-50 rounded-2xl border-2 border-blue-200">
+                    <p class="text-sm font-semibold text-blue-600 mb-2">📖 Bacaan/Informasi:</p>
+                    <p id="stimulus" class="text-gray-700 leading-relaxed"></p>
+                </div>
+
+                <!-- Question -->
+                <div class="mb-8">
+                    <h2 id="questionText" class="text-xl font-bold text-gray-800 mb-4"></h2>
+                </div>
+
+                <!-- Options -->
+                <div id="optionsContainer" class="space-y-3 mb-8">
+                    <!-- Options akan di-generate oleh JavaScript -->
+                </div>
+
+                <!-- Explanation (Hidden initially) -->
+                <div id="explanationContainer" class="hidden mb-6 p-4 bg-gradient-to-r from-emerald-50 to-blue-50 rounded-2xl border-2 border-emerald-300">
+                    <p class="text-sm font-semibold text-emerald-700 mb-2">✨ Penjelasan:</p>
+                    <p id="explanation" class="text-gray-700"></p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex justify-between items-center">
+                    <button id="btnSubmit" onclick="submitAnswer()" class="px-6 py-3 bg-gradient-to-r from-emerald-500 to-green-500 text-white font-bold rounded-full hover:shadow-lg transition">
+                        Cek Jawaban ✓
+                    </button>
+                    <button id="btnNext" onclick="nextQuestion()" class="hidden px-6 py-3 bg-gradient-to-r from-blue-500 to-sky-500 text-white font-bold rounded-full hover:shadow-lg transition">
+                        Soal Selanjutnya →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scoreboard -->
+    <div id="scoreboardPage" class="page hidden min-h-screen flex flex-col justify-center items-center px-4 py-8 relative" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+        <!-- Decorative celebration elements -->
+        <div class="ornament ornament-large float-slow" style="top: 10%; left: 5%;">🎉</div>
+        <div class="ornament ornament-large float-slow-reverse" style="top: 15%; right: 5%;">🎊</div>
+        <div class="ornament ornament-large float-slow" style="bottom: 10%; left: 8%;">🏆</div>
+        <div class="ornament ornament-large float-slow-reverse" style="bottom: 15%; right: 8%;">⭐</div>
+        <div class="ornament ornament-large float-slow" style="top: 40%; left: 3%;">👨‍🚀</div>
+        <div class="ornament ornament-large float-slow-reverse" style="top: 45%; right: 3%;">👩‍🚀</div>
+        <!-- Confetti Canvas -->
+        <canvas id="confettiCanvas" class="fixed top-0 left-0 w-full h-full pointer-events-none"></canvas>
+
+        <div class="text-center relative z-10 fade-in">
+            <!-- Celebration Animation -->
+            <div class="text-7xl mb-6 animate-bounce">🎉</div>
+
+            <!-- Score Display -->
+            <h1 class="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-red-400 to-pink-400 mb-4">
+                Selamat! 🌟
+            </h1>
+
+            <!-- Final Score -->
+            <div class="bg-gradient-to-br from-blue-400 to-emerald-400 rounded-3xl p-8 text-white shadow-xl mb-8 max-w-md mx-auto">
+                <p class="text-lg opacity-90 mb-2">Skor Akhirmu:</p>
+                <div class="text-7xl font-bold mb-2" id="finalScore">0</div>
+                <div id="scorePercentage" class="text-2xl font-bold">0%</div>
+            </div>
+
+            <!-- Performance Message -->
+            <div id="performanceMessage" class="text-2xl font-bold text-gray-700 mb-8 max-w-md"></div>
+
+            <!-- Star Rating -->
+            <div id="starRating" class="text-6xl mb-8 flex justify-center gap-2">
+                <!-- Stars akan di-generate oleh JavaScript -->
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex flex-col gap-4 max-w-md mx-auto">
+                <button onclick="tryAgain()" class="px-8 py-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold rounded-full text-lg hover:shadow-lg transition">
+                    🔁 Coba Lagi
+                </button>
+                <button onclick="backToLanding()" class="px-8 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold rounded-full text-lg hover:shadow-lg transition">
+                    🏠 Kembali ke Beranda
+                </button>
+            </div>
+
+            <!-- Motivational Text -->
+            <div class="mt-12 max-w-md mx-auto">
+                <p class="text-gray-600 text-lg font-semibold">
+                    💪 Terus belajar dan berkembang! Kamu pasti bisa lebih baik lagi! 💪
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="questions.js"></script>
+    <script src="script.js"></script>
+    <script src="style.js"></script>
+</body>
+</html>
